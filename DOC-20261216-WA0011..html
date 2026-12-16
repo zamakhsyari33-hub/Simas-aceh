@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SIMAS Aceh (versi online)</title>
+<meta name="claude:search" content="Prototipe aplikasi informasi masjid di Aceh untuk HP. Menampilkan peta dan daftar masjid terdekat, arah kiblat dengan kompas, dan jadwal salat yang dihitung dari koordinat masjid. Mirip aplikasi arah kiblat dan jadwal salat biasa.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14282b;--mut:#587074;--pri:#0f5257;--gold:#b7821a;--line:#d3e0dd;--soft:#e2eeeb;--bad:#b3392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a1c;--card:#14282b;--ink:#e6f0ee;--mut:#9ab5b2;--pri:#5cc2b8;--gold:#e3b24d;--line:#25403f;--soft:#1b3436;--bad:#ff8c7a}}
+:root[data-theme="dark"]{--bg:#0d1a1c;--card:#14282b;--ink:#e6f0ee;--mut:#9ab5b2;--pri:#5cc2b8;--gold:#e3b24d;--line:#25403f;--soft:#1b3436;--bad:#ff8c7a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;background-color:var(--bg)}
+main{max-width:520px;margin:0 auto;padding:14px 14px 90px}
+header{padding:6px 2px 12px}
+h1{font-size:22px;margin:0}
+.sub{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-weight:700;padding:10px 4px;border-radius:10px}
+nav button[aria-selected=true]{background:var(--soft);color:var(--pri)}
+button,input{font:inherit}
+input[type=search]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.btn{border:1px solid var(--pri);background:var(--pri);color:var(--card);padding:10px 14px;border-radius:10px;font-weight:700}
+.btn.o{background:none;color:var(--pri)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 12px;border-radius:12px;margin-bottom:8px}
+.item[aria-pressed=true]{border-color:var(--pri);background:var(--soft)}
+.item small{color:var(--mut);display:block}
+.km{font-weight:700;color:var(--pri);white-space:nowrap}
+.big{font-size:40px;font-weight:700;color:var(--gold);line-height:1.1}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+tr.next td{color:var(--pri);background:var(--soft)}
+.note{font-size:13px;color:var(--mut)}
+.bad{color:var(--bad)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;word-break:break-word}
+svg{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+main{padding-top:0}
+.hero{margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 22px;color:#fff;border-radius:0 0 26px 26px;background:linear-gradient(160deg,#0f5257 0%,#0a3547 100%);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='white' stroke-width='1.5'%3E%3Crect x='14' y='14' width='36' height='36'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+.hero>*{position:relative}
+.hl{font-size:15px;font-weight:700;letter-spacing:.3px;opacity:.9}
+.hs{font-size:13px;opacity:.8}
+.nx{margin-top:14px}
+.nn{font-size:16px;opacity:.9}
+.nt{font-size:54px;font-weight:700;line-height:1.05;color:#f3c565;font-variant-numeric:tabular-nums}
+.nc{font-size:15px}
+.hm{margin-top:10px;display:inline-block;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 12px;font-size:13px}
+.card{box-shadow:0 6px 18px -10px rgba(15,82,87,.45);border-radius:18px}
+.item{border-radius:14px;box-shadow:0 4px 12px -9px rgba(15,82,87,.5)}
+nav{box-shadow:0 -8px 24px -14px rgba(0,0,0,.4)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}
+#jarum path{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+#t-kiblat svg circle:first-child{fill:var(--soft)}
+.big{font-size:46px}
+</style>
+</head>
+<body>
+<main>
+<section class="hero"><div class="hl">SIMAS Aceh · Sistem Informasi Masjid</div><div class="hs" id="lok">Mencari lokasi Anda…</div><div class="nx"><div class="nn" id="hn">Salat berikutnya</div><div class="nt" id="ht">--:--</div><div class="nc" id="hc"></div></div><div class="hm" id="hm"></div></section>
+
+<section id="t-masjid">
+ <div class="card"><svg id="peta" viewBox="0 0 340 230" role="img" aria-label="Peta masjid terdekat"></svg></div>
+ <input type="search" id="cari" placeholder="Cari nama masjid" aria-label="Cari nama masjid">
+ <button class="btn" id="cn" style="margin-top:8px;width:100%">Cari di seluruh Aceh (OpenStreetMap)</button>
+ <p class="note" id="pesan"></p>
+ <div id="daftar"></div>
+ <button class="btn o" id="osm">Cari masjid sekitar saya (OpenStreetMap)</button>
+</section>
+
+<section id="t-kiblat" hidden>
+ <div class="card">
+  <strong id="kn"></strong><div class="note" id="kk"></div>
+  <svg viewBox="0 0 240 240" role="img" aria-label="Kompas arah kiblat" style="max-width:260px;margin:8px auto">
+   <circle cx="120" cy="120" r="108" fill="none" stroke="var(--line)" stroke-width="3"/>
+   <g id="dial"><text x="120" y="30" text-anchor="middle" fill="var(--bad)" font-weight="700">U</text>
+    <text x="214" y="126" text-anchor="middle" fill="var(--mut)">T</text><text x="120" y="222" text-anchor="middle" fill="var(--mut)">S</text><text x="26" y="126" text-anchor="middle" fill="var(--mut)">B</text></g>
+   <g id="jarum"><path d="M120 28 L132 120 L120 132 L108 120 Z" fill="var(--gold)"/><circle cx="120" cy="120" r="7" fill="var(--pri)"/></g>
+  </svg>
+  <div style="text-align:center"><div class="big" id="q"></div><div class="note" id="qs"></div></div>
+  <p style="text-align:center"><button class="btn" id="komp">Aktifkan kompas HP</button></p>
+  <p class="note" id="kmsg">Tanpa kompas, jarum menunjuk arah kiblat dari Utara (di atas).</p>
+ </div>
+ <div class="card"><strong>Rincian hitungan</strong><div id="rinci" class="note"></div></div>
+</section>
+
+<section id="t-jadwal" hidden>
+ <div class="card"><strong id="jn"></strong><div class="note" id="jt"></div><table id="tb"></table>
+ <p class="note">Metode Kemenag RI: Subuh −20°, Isya −18°, Asar bayangan = tinggi benda + panjang bayangan saat Zuhur, ihtiyat 2 menit, waktu WIB (UTC+7).</p></div>
+</section>
+</main>
+
+<nav role="tablist">
+ <button role="tab" data-t="masjid" aria-selected="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Masjid</button>
+ <button role="tab" data-t="kiblat" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Kiblat</button>
+ <button role="tab" data-t="jadwal" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Jadwal</button>
+</nav>
+
+<script>
+const R=Math.PI/180,KA={lat:21.4225,lon:39.8262};
+// Data contoh (koordinat perkiraan). Di versi akhir diganti hasil API OpenStreetMap.
+let M=[
+ {n:"Masjid Islamic Center Lhokseumawe",k:"Lhokseumawe",lat:5.1845,lon:97.1403},
+ {n:"Masjid Raya Baiturrahman",k:"Banda Aceh",lat:5.5537,lon:95.3172},
+ {n:"Masjid Baiturrahim Ulee Lheue",k:"Banda Aceh",lat:5.5686,lon:95.2938}
+];
+let me={lat:5.1800,lon:97.1500,gps:false},sel=0,heading=null;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- Rumus falak ---------- */
+function qibla(lat,lon){
+  const p=lat*R,pk=KA.lat*R,dl=(KA.lon-lon)*R;
+  const y=Math.sin(dl),x=Math.cos(p)*Math.tan(pk)-Math.sin(p)*Math.cos(dl);
+  return {q:(Math.atan2(y,x)/R+360)%360,dl:dl/R,x,y};
+}
+function jarak(a,b,c,d){ // haversine, km
+  const f=(c-a)*R,g=(d-b)*R,h=Math.sin(f/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin(g/2)**2;
+  return 12742*Math.asin(Math.sqrt(h));
+}
+function matahari(dt){ // deklinasi dan equation of time (hampir akurat, rumus astronomi sederhana)
+  const d=Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate(),5)/864e5+2440587.5-2451545;
+  const g=(357.529+.98560028*d)*R,q=280.459+.98564736*d;
+  const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-4e-7*d)*R;
+  const ra=((Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15)+24)%24;
+  let eq=((q/15-ra)%24+24)%24; if(eq>12)eq-=24;
+  return {D:Math.asin(Math.sin(e)*Math.sin(L)),eq};
+}
+function salat(lat,lon,dt){
+  const {D,eq}=matahari(dt),p=lat*R,z=12+7-lon/15-eq,ih=2/60;
+  const T=a=>{const c=(-Math.sin(a*R)-Math.sin(p)*Math.sin(D))/(Math.cos(p)*Math.cos(D));return Math.acos(Math.min(1,Math.max(-1,c)))/R/15};
+  const asr=-Math.atan(1/(1+Math.tan(Math.abs(p-D))))/R;
+  return [["Subuh",z-T(20)],["Terbit",z-T(.833)],["Zuhur",z],["Asar",z+T(asr)],["Magrib",z+T(.833)],["Isya",z+T(18)]]
+    .map(([n,h])=>[n,h+ih+(n==="Terbit"?-2*ih:0)]);
+}
+const jam=h=>{const m=Math.round(((h%24)+24)%24*60);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+
+/* ---------- Tampilan ---------- */
+function urut(){M.forEach(m=>m.d=jarak(me.lat,me.lon,m.lat,m.lon));M.sort((a,b)=>a.d-b.d)}
+function daftar(){
+  const f=$("cari").value.trim().toLowerCase();
+  const rows=M.map((m,i)=>[m,i]).filter(([m])=>(m.n+" "+m.k).toLowerCase().includes(f));
+  $("daftar").innerHTML=rows.length?rows.map(([m,i])=>`<button class="item" data-i="${i}" aria-pressed="${i===sel}"><span>${esc(m.n)}<small>${esc(m.k)}</small></span><span class="km">${m.d<10?m.d.toFixed(1):Math.round(m.d)} km</span></button>`).join(""):'<p class="note">Tidak ada di daftar. Tekan "Cari di seluruh Aceh" untuk mencari di OpenStreetMap.</p>';
+}
+function peta(){
+  const pts=[...M,me],W=340,H=230,pad=26,cl=Math.cos(me.lat*R);
+  const la=pts.map(p=>p.lat),lo=pts.map(p=>p.lon);
+  const minLa=Math.min(...la),maxLa=Math.max(...la),minLo=Math.min(...lo),maxLo=Math.max(...lo);
+  const w=Math.max((maxLo-minLo)*cl,1e-3),h=Math.max(maxLa-minLa,1e-3),s=Math.min((W-2*pad)/w,(H-2*pad)/h);
+  const X=o=>W/2+((o-(minLo+maxLo)/2)*cl)*s,Y=a=>H/2-(a-(minLa+maxLa)/2)*s;
+  const m=M[sel],{q}=qibla(m.lat,m.lon),x=X(m.lon),y=Y(m.lat);
+  let g=`<rect width="${W}" height="${H}" rx="10" fill="var(--soft)"/>`;
+  g+=`<line x1="${x}" y1="${y}" x2="${x+60*Math.sin(q*R)}" y2="${y-60*Math.cos(q*R)}" stroke="var(--gold)" stroke-width="3" stroke-dasharray="6 4"/>`;
+  g+=`<text x="${Math.min(W-40,Math.max(4,x+66*Math.sin(q*R)))}" y="${Math.max(14,y-66*Math.cos(q*R))}" font-size="12" font-weight="700" fill="var(--gold)">Kiblat</text>`;
+  M.forEach((p,i)=>{g+=`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${i===sel?9:6}" fill="${i===sel?"var(--pri)":"var(--bad)"}" stroke="var(--card)" stroke-width="2"/>`});
+  g+=`<circle cx="${X(me.lon)}" cy="${Y(me.lat)}" r="7" fill="#2f6fe0" stroke="#fff" stroke-width="3"/><text x="${X(me.lon)+10}" y="${Y(me.lat)+4}" font-size="12" font-weight="700" fill="var(--ink)">${me.gps?"Anda":"Titik awal"}</text>`;
+  $("peta").innerHTML=g;
+}
+function kiblat(){
+  const m=M[sel],r=qibla(m.lat,m.lon);
+  $("kn").textContent=m.n;$("kk").textContent=`${m.lat.toFixed(4)}° LU, ${m.lon.toFixed(4)}° BT`;
+  $("q").textContent=r.q.toFixed(1)+"°";
+  $("qs").textContent=r.q>270&&r.q<360?`${(r.q-270).toFixed(1)}° dari Barat ke Utara`:"searah jarum jam dari Utara";
+  const rot=heading===null?r.q:r.q-heading;
+  $("jarum").setAttribute("transform",`rotate(${rot} 120 120)`);
+  $("dial").setAttribute("transform",heading===null?"":`rotate(${-heading} 120 120)`);
+  $("rinci").innerHTML=`ΔL = ${KA.lon} − ${m.lon.toFixed(4)} = <code>${r.dl.toFixed(4)}°</code><br>y = sin ΔL = <code>${r.y.toFixed(5)}</code><br>x = cos φ · tan φk − sin φ · cos ΔL = <code>${r.x.toFixed(5)}</code><br>Q = atan2(y, x) = <code>${r.q.toFixed(2)}°</code>`;
+}
+function jadwal(){
+  const m=M[sel],now=new Date(),t=salat(m.lat,m.lon,now),nowH=now.getHours()+now.getMinutes()/60;
+  const nx=t.findIndex(([n,h])=>n!=="Terbit"&&h>nowH);
+  const e=nx>=0?t[nx]:t[0],mnt=Math.max(0,Math.round((e[1]-nowH+(nx>=0?0:24))*60));
+  $("hn").textContent=nx>=0?e[0]+" berikutnya":"Subuh besok";$("ht").textContent=jam(e[1]);
+  $("hc").textContent="dalam "+(mnt>=60?Math.floor(mnt/60)+" jam ":"")+mnt%60+" menit";$("hm").textContent=m.n;
+  $("jn").textContent=m.n;
+  $("jt").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("tb").innerHTML=t.map(([n,h],i)=>`<tr${i===nx?' class="next"':''}><td>${n}${i===nx?" (berikutnya)":""}</td><td>${jam(h)}</td></tr>`).join("");
+}
+function semua(){urut();sel=Math.min(sel,M.length-1);daftar();peta();kiblat();jadwal()}
+
+/* ---------- Interaksi ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["masjid","kiblat","jadwal"].forEach(t=>$("t-"+t).hidden=t!==b.dataset.t);
+  window.scrollTo(0,0);
+});
+$("daftar").onclick=e=>{const b=e.target.closest(".item");if(b){sel=+b.dataset.i;daftar();peta();kiblat();jadwal()}};
+$("cari").oninput=daftar;
+$("komp").onclick=async()=>{
+  try{
+    if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=="granted")throw 0}
+    const h=e=>{const v=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(v!==null){heading=v;kiblat()}};
+    addEventListener("deviceorientationabsolute",h,true);addEventListener("deviceorientation",h,true);
+    $("kmsg").textContent="Kompas aktif. Putar HP sampai jarum emas lurus ke atas; itulah arah kiblat.";
+  }catch(e){$("kmsg").textContent="Kompas tidak tersedia di perangkat atau browser ini."}
+};
+$("osm").onclick=async()=>{
+  $("pesan").textContent="Mencari masjid di OpenStreetMap…";
+  const q=`[out:json][timeout:15];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:2000,${me.lat},${me.lon});out center 25;`;
+  try{
+    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)});
+    const j=await r.json();
+    const n=j.elements.map(e=>({n:(e.tags&&e.tags.name)||"Masjid/musala tanpa nama",k:"OpenStreetMap",lat:e.lat??e.center.lat,lon:e.lon??e.center.lon}));
+    if(!n.length){$("pesan").textContent="Tidak ada masjid tercatat dalam radius 2 km.";return}
+    M=n;sel=0;semua();$("pesan").textContent=n.length+" masjid ditemukan dari OpenStreetMap.";
+  }catch(e){$("pesan").textContent="Gagal menghubungi OpenStreetMap. Periksa internet Anda lalu coba lagi."}
+};
+
+async function cariNama(){
+  const q=$("cari").value.trim();if(!q){$("pesan").textContent="Ketik nama masjid dulu.";return}
+  $("pesan").textContent="Mencari \""+q+"\" di OpenStreetMap…";
+  try{
+    const u="https://nominatim.openstreetmap.org/search?format=json&limit=8&bounded=1&viewbox=94.9,6.2,98.4,1.8&q="+encodeURIComponent(q);
+    const j=await (await fetch(u)).json();
+    if(!j.length){$("pesan").textContent="Tidak ditemukan di wilayah Aceh. Coba nama lain.";return}
+    const r=j.map(x=>{const p=x.display_name.split(",").map(t=>t.trim());return{n:x.name||p[0],k:p.slice(1,3).join(", "),lat:+x.lat,lon:+x.lon}});
+    M=[...r,...M.filter(m=>!r.some(x=>Math.abs(x.lat-m.lat)<1e-4&&Math.abs(x.lon-m.lon)<1e-4))];
+    $("cari").value="";semua();sel=M.findIndex(m=>m.n===r[0].n);daftar();peta();kiblat();jadwal();
+    $("pesan").textContent=r.length+" hasil dari OpenStreetMap. Pilih masjid di daftar.";
+  }catch(e){$("pesan").textContent="Gagal menghubungi OpenStreetMap. Periksa internet Anda lalu coba lagi."}
+}
+$("cn").onclick=cariNama;
+$("cari").onkeydown=e=>{if(e.key==="Enter")cariNama()};
+
+/* ---------- Mulai ---------- */
+semua();setInterval(jadwal,30000);
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude,gps:true};$("lok").textContent=`Lokasi Anda: ${me.lat.toFixed(4)}°, ${me.lon.toFixed(4)}°`;sel=0;semua();$("osm").click()},
+   ()=>{$("lok").textContent="Lokasi tidak diizinkan. Memakai titik awal Lhokseumawe."},{timeout:8000});
+}else $("lok").textContent="GPS tidak tersedia. Memakai titik awal Lhokseumawe.";
+</script>
+</body>
+</html>
