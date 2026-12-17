@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <title>SIMAS Aceh (versi online)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f5257">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +45,8 @@ tr.next td{color:var(--pri);background:var(--soft)}
 code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;word-break:break-word}
 svg{display:block;width:100%;height:auto}
 nav svg{width:22px;height:22px;flex:none}
+.rb{display:flex;gap:8px;margin-top:10px}
+.rb a{flex:1;text-align:center;text-decoration:none}
 select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px 0 8px}
 [hidden]{display:none!important}
 main{padding-top:0}
@@ -69,6 +75,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-si
 
 <section id="t-masjid">
  <div class="card"><svg id="peta" viewBox="0 0 340 230" role="img" aria-label="Peta masjid terdekat"></svg></div>
+ <div class="card" id="rute"></div>
  <input type="search" id="cari" placeholder="Cari nama masjid" aria-label="Cari nama masjid">
  <button class="btn" id="cn" style="margin-top:8px;width:100%">Cari di seluruh Aceh (OpenStreetMap)</button>
  <label class="note" for="rad" style="display:block;margin-top:10px">Radius pencarian masjid sekitar</label>
@@ -165,7 +172,12 @@ function peta(){
   g+=`<text x="${Math.min(W-40,Math.max(4,x+66*Math.sin(q*R)))}" y="${Math.max(14,y-66*Math.cos(q*R))}" font-size="12" font-weight="700" fill="var(--gold)">Kiblat</text>`;
   M.forEach((p,i)=>{g+=`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${i===sel?9:6}" fill="${i===sel?"var(--pri)":"var(--bad)"}" stroke="var(--card)" stroke-width="2"/>`});
   g+=`<circle cx="${X(me.lon)}" cy="${Y(me.lat)}" r="7" fill="#2f6fe0" stroke="#fff" stroke-width="3"/><text x="${X(me.lon)+10}" y="${Y(me.lat)+4}" font-size="12" font-weight="700" fill="var(--ink)">${me.gps?"Anda":"Titik awal"}</text>`;
-  $("peta").innerHTML=g;
+  $("peta").innerHTML=g;rute();
+}
+function rute(){
+  const m=M[sel];if(!m)return;
+  const u=t=>`https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}&travelmode=${t}`;
+  $("rute").innerHTML=`<strong>Petunjuk jalan ke ${esc(m.n)}</strong><div class="note">Membuka Google Maps: waktu tempuh dan panduan belokan. Perlu internet.</div><div class="rb"><a class="btn" href="${u("driving")}" target="_blank" rel="noopener">Mobil</a><a class="btn" href="${u("two-wheeler")}" target="_blank" rel="noopener">Motor</a><a class="btn" href="${u("walking")}" target="_blank" rel="noopener">Jalan kaki</a></div>`;
 }
 function kiblat(){
   const m=M[sel],r=qibla(m.lat,m.lon);
@@ -213,8 +225,8 @@ $("osm").onclick=async()=>{
     const j=await r.json();
     const n=j.elements.map(e=>({n:(e.tags&&e.tags.name)||"Masjid/musala tanpa nama",k:"OpenStreetMap",lat:e.lat??e.center.lat,lon:e.lon??e.center.lon}));
     if(!n.length){$("pesan").textContent="Tidak ada masjid tercatat dalam radius "+$("rad").value/1000+" km. Coba radius lebih besar.";return}
-    M=n;sel=0;semua();$("pesan").textContent=n.length+" masjid ditemukan dari OpenStreetMap.";
-  }catch(e){$("pesan").textContent="Gagal menghubungi OpenStreetMap. Periksa internet Anda lalu coba lagi."}
+    M=n;sel=0;semua();simpan();$("pesan").textContent=n.length+" masjid ditemukan dari OpenStreetMap (disimpan untuk dipakai offline).";
+  }catch(e){$("pesan").textContent="Gagal menghubungi OpenStreetMap. "+(navigator.onLine?"Coba lagi sebentar lagi.":"Anda sedang offline, daftar tersimpan tetap bisa dipakai.")}
 };
 
 async function cariNama(){
@@ -226,15 +238,19 @@ async function cariNama(){
     if(!j.length){$("pesan").textContent="Tidak ditemukan di wilayah Aceh. Coba nama lain.";return}
     const r=j.map(x=>{const p=x.display_name.split(",").map(t=>t.trim());return{n:x.name||p[0],k:p.slice(1,3).join(", "),lat:+x.lat,lon:+x.lon}});
     M=[...r,...M.filter(m=>!r.some(x=>Math.abs(x.lat-m.lat)<1e-4&&Math.abs(x.lon-m.lon)<1e-4))];
-    $("cari").value="";semua();sel=M.findIndex(m=>m.n===r[0].n);daftar();peta();kiblat();jadwal();
+    $("cari").value="";semua();sel=M.findIndex(m=>m.n===r[0].n);daftar();peta();kiblat();jadwal();simpan();
     $("pesan").textContent=r.length+" hasil dari OpenStreetMap. Pilih masjid di daftar.";
-  }catch(e){$("pesan").textContent="Gagal menghubungi OpenStreetMap. Periksa internet Anda lalu coba lagi."}
+  }catch(e){$("pesan").textContent="Gagal menghubungi OpenStreetMap. "+(navigator.onLine?"Coba lagi sebentar lagi.":"Anda sedang offline, daftar tersimpan tetap bisa dipakai.")}
 }
 $("cn").onclick=cariNama;
 $("cari").onkeydown=e=>{if(e.key==="Enter")cariNama()};
 
+function simpan(){try{localStorage.setItem("simas_m",JSON.stringify({t:Date.now(),m:M.map(({n,k,lat,lon})=>({n,k,lat,lon}))}))}catch(e){}}
+function muat(){try{const o=JSON.parse(localStorage.getItem("simas_m")||"null");if(o&&o.m&&o.m.length){M=o.m;$("pesan").textContent="Memakai daftar masjid tersimpan ("+new Date(o.t).toLocaleDateString("id-ID")+"). Tekan tombol pencarian untuk memperbarui."}}catch(e){}}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
 /* ---------- Mulai ---------- */
-semua();setInterval(jadwal,30000);
+muat();semua();setInterval(jadwal,30000);
 if(navigator.geolocation){
   navigator.geolocation.getCurrentPosition(p=>{me={lat:p.coords.latitude,lon:p.coords.longitude,gps:true};$("lok").textContent=`Lokasi Anda: ${me.lat.toFixed(4)}°, ${me.lon.toFixed(4)}°`;sel=0;semua();$("osm").click()},
    ()=>{$("lok").textContent="Lokasi tidak diizinkan. Memakai titik awal Lhokseumawe."},{timeout:8000});
